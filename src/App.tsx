@@ -22,7 +22,7 @@ function App() {
   return (
     <div className={'boxed'}>
       <Header {...data}/>
-      <Body color={color} {...data}/>
+      <Body setColor={setColor} color={color} {...data}/>
       <Footer {...data}/>
     </div>
   );
@@ -48,22 +48,37 @@ function Header(props: any) {
 }
 
 function Body(props: any){
+  let handleChange = function(event: any){
+    props.setColor(event.currentTarget.value); // setColor 1. updates value of color 2. triggers a re-render of the component
+  }
+
+  let onResetClick = function() {
+    props.setColor("green");
+  }
+
   return(
   <div>
     <p>Author: {props.author.name} </p>
     <BookList books = {props.books}/>
     <p>Enter your favourite color:</p>
-    <input type='text' name='color' value={props.color}/>
+    <input type='text' name='color' value={props.color} onChange= {handleChange}/>
+    <button onClick={onResetClick}>Reset</button> 
   </div>);
 }
 
 function BookList(props: any): any{
+  const[selectedIndex, setSelectedIndex] = useState(0); // Default selected index is 0
+
+  let onClick = function(index:number){
+    setSelectedIndex(index);
+  }
+
   return(
     <ul>
       {props.books.map(
         (book: any, index: number) => {
           return (
-            <li key={index}>
+            <li key={index} className={index===selectedIndex? "selected":""} onClick = { (_) =>onClick(index)}>
               {book.title}
             </li>
           );
